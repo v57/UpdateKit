@@ -4,6 +4,8 @@ In-app updates from GitHub Releases (or a JSON feed) for Mac apps distributed ou
 [README](../README.md) explains how updates are installed in each situation; this page is the reference for the API,
 what a release must contain, and the checks a download goes through.
 
+<!-- platforms: macos linux=partial windows=partial -->
+
 ## Purpose
 
 `UpdateKit` checks where the app's releases are published, shows an update window, downloads the new version,
@@ -65,8 +67,9 @@ automatic check.
   network access opens the releases page instead.
 - `automaticallyChecksForUpdates`: persisted in `defaults` (`AppUpdater.automaticChecks`), off until the user turns it
   on. There is no way to start with it on.
-- `phase`: `.idle`, `.checking(userInitiated:)`, `.upToDate`, `.updateAvailable`, `.downloading(_:received:expected:)`,
-  `.verifying`, `.readyToInstall`, `.installing`, `.saved(_:file:)`, `.failed(_:message:)`.
+- `phase` (`AppUpdater.Phase`): `.idle`, `.checking(userInitiated:)`, `.upToDate`, `.updateAvailable(AppRelease)`,
+  `.downloading(AppRelease, received:expected:)`, `.verifying(AppRelease)`, `.readyToInstall(AppRelease)`,
+  `.installing(AppRelease)`, `.saved(AppRelease, file:)`, `.failed(AppRelease?, message:)`.
 - `isEnabled` (not an App Store build and not disabled), `isBusy`, `lastCheckDate`, `app` (`AppInfo`), `source`,
   `installMethod`, `configuration`, `releaseKey`, `accent` (the window's accent; nil uses the app's AccentColor).
 - `AppUpdater.Configuration`: `checkInterval` (default 24 hours) and `includesPrereleases` (default false).
@@ -83,7 +86,7 @@ finds a newer version that the user hasn't skipped.
 - The update window: a ComponentKit sheet in the app's accent with the app icon and phase, the release notes
   (Markdown), the automatic-check switch, and progress. Its buttons follow the phase: Install Update (or Download, when
   the update is saved rather than installed), Skip This Version and Remind Me Later; Install and Relaunch once the
-  download is verified; Show in Finder for a saved file; Download Manually after a failure.
+  download is verified; Show in Finder (Explorer, or the file manager on Linux) for a saved file; Download Manually after a failure.
 
 ### Sources
 
@@ -219,3 +222,8 @@ swift test --filter MinisignTests
 End to end: build two versions of an app, zip the newer one next to a `feed.json` that points at it, and run the
 older one as a debug build with `APP_UPDATER_FEED=file:///path/to/feed.json`. `APP_UPDATER_DISABLED=1` turns the
 updater off for automated runs. Don't test the administrator-prompt path by entering a password in automation.
+
+## Related
+
+- [ComponentKit](../../Component/docs/ComponentKit.md) draws the update window and the settings card.
+- [SwiftUI](../../SwiftUI/docs/SwiftUI.md) and its CryptoKit stand-in build UpdateKit on Linux and Windows.
